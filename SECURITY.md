@@ -20,6 +20,7 @@ Mapora lets agents work on maps that people edit, so these matter most:
 - an agent settling a suggestion, which only a person may do
 - a map, `.mmap` file or synced issue that runs code, reaches files outside its
   own folder, or sends anything anywhere when opened
+- the web app loading or sending anything beyond its own files
 - a change that is not attributed to who made it, or text hidden from the person
 - losing or corrupting a saved map
 

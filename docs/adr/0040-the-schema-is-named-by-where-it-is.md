@@ -14,7 +14,11 @@ schema of their own.
 **The schema's `$id` is its address in this repository**, so it names a file
 that is really there:
 
-`https://raw.githubusercontent.com/nikolakv/Mapora/main/packages/schema/schemas/format-v0.json`
+`https://raw.githubusercontent.com/mapora-app/Mapora/main/packages/schema/schemas/format-v0.json`
+
+For its first hours it was under `nikolakv/Mapora`, where the repository was before
+[ADR-0041](0041-the-web-app-opens-from-a-link.md) moved it. GitHub sends that
+address on.
 
 ## Consequences
 

@@ -22,7 +22,8 @@ AI agents work on the same map.
   images and attachments, links to other maps
 - **Planning:** progress and dates that add up from subtopics, filters and saved
   views, habits, time tracking, and a Today pane
-- **Exports:** Word, Excel, print and PDF, and an interactive web page
+- **Exports:** Word, Excel, PDF, PNG, SVG, Markdown, OPML and an interactive web
+  page
 - **Mirrors:** GitHub and Linear issues as a branch of your map
 - **Agents:** an MCP server for Claude Code, Codex and others
 

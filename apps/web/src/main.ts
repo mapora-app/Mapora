@@ -627,7 +627,7 @@ onLaunch((handle) =>
 
 if (!supported()) {
   notice(
-    'This browser cannot open or save maps on your disk. Use Microsoft Edge or Google Chrome.',
+    'This browser cannot open or save maps, so what you make here is lost when you leave. Use Microsoft Edge or Google Chrome on a computer.',
     'warn',
   );
   for (const id of ['#open-mmap', '#open-container', '#save', '#save-as']) {
@@ -636,10 +636,10 @@ if (!supported()) {
 }
 
 // Offline: the service worker keeps the last version served, so the
-// installed app opens without the local server running. Production only - in
+// installed app opens without the network or the local server. Production only - in
 // development it would serve stale modules.
 if (import.meta.env.PROD && 'serviceWorker' in navigator) {
-  navigator.serviceWorker.register('/sw.js').catch((error: unknown) => {
+  navigator.serviceWorker.register('./sw.js').catch((error: unknown) => {
     console.warn('offline support unavailable:', error);
   });
 }

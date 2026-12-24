@@ -46,6 +46,7 @@ references it — never editing the old one. See
 | [0038](0038-agents-link-to-maps-the-person-lets-them-know-of.md)  | Agents link to the maps the person lets them know of       | accepted                        | #1, #4               |
 | [0039](0039-the-source-is-open.md)                                | The source is open                                         | accepted                        | #3                   |
 | [0040](0040-the-schema-is-named-by-where-it-is.md)                | The schema is named by where it is                         | accepted, amends 0029           | #1                   |
+| [0041](0041-the-web-app-opens-from-a-link.md)                     | The web app opens from a link                              | accepted                        | —                    |
 
 ## Still undecided
 

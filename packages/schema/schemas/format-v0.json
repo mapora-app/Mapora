@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://raw.githubusercontent.com/nikolakv/Mapora/main/packages/schema/schemas/format-v0.json",
+  "$id": "https://raw.githubusercontent.com/mapora-app/Mapora/main/packages/schema/schemas/format-v0.json",
   "title": "Mapora document, format v0",
   "description": "Canonical shape of document.json. Authoritative for READING: a third-party tool needs only this schema, no CRDT implementation. See docs/03-file-format.md.",
   "type": "object",
