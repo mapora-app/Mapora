@@ -11,6 +11,11 @@ AI agents work on the same map.
 - **It opens MindManager files.** Import a `.mmap` and see what did and did not
   carry across.
 
+![A map of a community garden plan, with two changes an agent suggests beside it, each with Accept and Reject](docs/images/suggestions.png)
+
+**[Open this example](https://mapora-app.github.io/Mapora/#example)** in Edge or
+Chrome, and change what you like.
+
 > **Early days.** Mapora is built by one person, for their own daily use first.
 > There is no release yet, and the format can still change, so keep copies of
 > maps you care about. It is developed and tested on Windows only.
@@ -26,6 +31,10 @@ AI agents work on the same map.
   page
 - **Mirrors:** GitHub and Linear issues as a branch of your map
 - **Agents:** an MCP server for Claude Code, Codex and others
+
+| What is on today                                                                                       | The same map as a timeline                               |
+| ------------------------------------------------------------------------------------------------------ | -------------------------------------------------------- |
+| ![Today: tasks due, a habit, time logged and what is coming up, beside the map](docs/images/today.png) | ![A Gantt chart of the same plan](docs/images/gantt.png) |
 
 What is still missing is in the [roadmap](docs/09-roadmap.md).
 

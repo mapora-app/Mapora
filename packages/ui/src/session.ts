@@ -263,17 +263,18 @@ export class MapSession {
   }
 
   /**
-   * Start a new map - `document`, from the host's `blankMap` - with nowhere to
-   * save yet: its first save asks where, and until then nothing autosaves.
+   * Start a new map - `document`, from the host's `blankMap` or its example -
+   * called `name`, with nowhere to save yet: its first save asks where, and
+   * until then nothing autosaves.
    * Asking whether to discard unsaved changes is the host's, before this.
    */
-  newMap(document: MaporaDocument): void {
+  newMap(document: MaporaDocument, name = 'New map'): void {
     this.#commitPending(); // into the map being left
     this.#autosaver?.cancel();
     this.#share(undefined);
     this.#forgetFiles();
     this.#meta = undefined;
-    this.#name = 'New map';
+    this.#name = name;
     this.#importReport = undefined;
     this.#view.open(document, loroFactory.fromDocument(this.#peer, document));
     this.#notice('', 'info');

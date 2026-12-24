@@ -476,6 +476,10 @@ widens a path that already works rather than adding a layer that has never run.
       before it existed. The shell has never run, so it had never been seen.
       Fixed in both hosts.
 
+      Someone with no maps yet is offered an example, also under Recent and at
+      `#example`. It is built when opened (`example.ts`), so its dates are
+      always around today. The README's pictures are of it.
+
 - [x] `apps/cli`: fidelity, import, roundtrip, validate. No argument-parsing
       dependency - node:util parseArgs is built in. Runs straight from
       TypeScript because the codebase is erasable-syntax-only, enforced by the

@@ -55,15 +55,37 @@
         content: '  .mmap';
         color: var(--muted);
       }
-      #recent-list .maps-folder {
+      #recent-list .foot {
+        color: var(--muted);
+      }
+      #recent-list :not(.foot) + .foot {
         margin-top: 2px;
         border-top: 1px solid var(--line);
         border-radius: 0;
-        color: var(--muted);
       }
       #recent-list .empty {
         padding: 4px 9px;
         color: var(--muted);
+      }
+      #welcome {
+        grid-column: 2;
+        grid-row: 1;
+        align-self: end;
+        justify-self: center;
+        z-index: 5;
+        margin: 0 12px 24px;
+        padding: 10px 10px 10px 16px;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px 14px;
+        align-items: center;
+        background: var(--panel);
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        box-shadow: 0 6px 24px rgb(0 0 0 / 0.08);
+      }
+      #welcome[hidden] {
+        display: none;
       }
       button:disabled {
         opacity: 0.5;
@@ -99,6 +121,10 @@
       <canvas id="gantt" hidden></canvas>
       <aside id="suggestions" hidden></aside>
       <aside id="notes" hidden></aside>
+      <div id="welcome" hidden>
+        <span>New to Mapora? See what a map can hold.</span>
+        <button id="open-example">Open the example map</button>
+      </div>
       <div id="find"></div>
       <div id="filter" hidden></div>
       <aside id="panel" aria-label="Topic details"></aside>

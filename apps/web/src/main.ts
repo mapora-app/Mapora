@@ -46,9 +46,11 @@ import {
   readLinkedMap,
   randomTopicId,
   statusHtml,
+  todayLocal,
   type MapViewStatus,
   type SaveTarget,
 } from '@mapora/ui';
+import { EXAMPLE_NAME, exampleMap } from './example.ts';
 import {
   PickerRefused,
   ensurePermission,
@@ -80,6 +82,7 @@ const titleEl = document.querySelector<HTMLDivElement>('#title')!;
 const noticeEl = document.querySelector<HTMLDivElement>('#notice')!;
 const recentEl = document.querySelector<HTMLDetailsElement>('#recent')!;
 const recentList = document.querySelector<HTMLDivElement>('#recent-list')!;
+const welcomeEl = document.querySelector<HTMLDivElement>('#welcome')!;
 const backButton = document.querySelector<HTMLButtonElement>('#back')!;
 
 const now = (): Instant => new Date().toISOString() as Instant;
@@ -227,6 +230,8 @@ function renderTitle(): void {
 function showStatus(status: MapViewStatus): void {
   statusEl.innerHTML = statusHtml(status);
   if (!ready) return;
+  // Gone for good once there is anything else to look at.
+  if (view.document !== starter) welcomeEl.remove();
   renderTitle();
   panel.update();
   today.update();
@@ -287,6 +292,13 @@ let here: Place | undefined;
 function newMap(): void {
   if (!discardChanges()) return;
   session.newMap(blankMap(ACTOR, now()));
+  here = undefined;
+}
+
+/** The example, in place of the open map. A new map in every other way. */
+function openExample(): void {
+  if (!discardChanges()) return;
+  session.newMap(exampleMap(ACTOR, now(), todayLocal()), EXAMPLE_NAME);
   here = undefined;
 }
 
@@ -531,14 +543,29 @@ async function renderRecent(): Promise<void> {
           );
           return button;
         })),
+    exampleButton(),
     mapsFolderButton(),
   );
 }
 
-/** The foot of Recent: which folder links are followed in, and a way to change it. */
+/** At the foot of Recent, so it can be found again after the first visit. */
+function exampleButton(): HTMLButtonElement {
+  const button = document.createElement('button');
+  button.className = 'foot';
+  button.textContent = 'Open the example map';
+  button.title = 'A small plan to try things on';
+  button.addEventListener('click', () => {
+    recentEl.open = false;
+    openExample();
+    view.focus();
+  });
+  return button;
+}
+
+/** Also there: which folder links are followed in, and a way to change it. */
 function mapsFolderButton(): HTMLButtonElement {
   const button = document.createElement('button');
-  button.className = 'maps-folder';
+  button.className = 'foot';
   button.textContent = 'Maps folder…';
   button.title = 'The folder links between maps are followed in';
   void storedMapsFolder().then((folder) => {
@@ -592,6 +619,10 @@ document.querySelector('#new-map')!.addEventListener('click', () => {
   newMap();
   view.focus();
 });
+document.querySelector('#open-example')!.addEventListener('click', () => {
+  openExample();
+  view.focus();
+});
 document.querySelector('#open-mmap')!.addEventListener('click', openMmap);
 document.querySelector('#open-container')!.addEventListener('click', openFolder);
 document.querySelector('#save')!.addEventListener('click', guarded(save));
@@ -625,16 +656,6 @@ onLaunch((handle) =>
   })(),
 );
 
-if (!supported()) {
-  notice(
-    'This browser cannot open or save maps, so what you make here is lost when you leave. Use Microsoft Edge or Google Chrome on a computer.',
-    'warn',
-  );
-  for (const id of ['#open-mmap', '#open-container', '#save', '#save-as']) {
-    document.querySelector<HTMLButtonElement>(id)!.disabled = true;
-  }
-}
-
 // Offline: the service worker keeps the last version served, so the
 // installed app opens without the network or the local server. Production only - in
 // development it would serve stale modules.
@@ -651,6 +672,26 @@ document.addEventListener('visibilitychange', () => {
 });
 
 ready = true;
+// `#example` is a link straight to it, from the README. Otherwise it is offered,
+// to someone who has not opened a map here yet.
+if (location.hash === '#example') openExample();
+else
+  listRecent().then(
+    (recent) => (welcomeEl.hidden = recent.length > 0),
+    () => undefined, // no list to read: nothing to offer over
+  );
+
+// After the example, which clears the notice as any new map does.
+if (!supported()) {
+  notice(
+    'This browser cannot open or save maps, so what you make here is lost when you leave. Use Microsoft Edge or Google Chrome on a computer.',
+    'warn',
+  );
+  for (const id of ['#open-mmap', '#open-container', '#save', '#save-as']) {
+    document.querySelector<HTMLButtonElement>(id)!.disabled = true;
+  }
+}
+
 view.focus();
 renderTitle();
 view.draw(); // a status now that everything exists, so the toolbar shows what it can do

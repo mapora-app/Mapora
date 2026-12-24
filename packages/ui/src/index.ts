@@ -53,6 +53,7 @@ export { GanttView, type GanttHost, type GanttOptions } from './gantt-view.ts';
 export { NotesPane, type NotesView } from './notes-pane.ts';
 
 export { SuggestionsPane, type SuggestionsView } from './suggestions-pane.ts';
+export { todayLocal } from './today.ts';
 export { TodayPane, type TodayView } from './today-pane.ts';
 export { FilterBar, type FilterView } from './filter-bar.ts';
 export { arrivals } from './arrivals.ts';
