@@ -63,6 +63,7 @@ import { linkedCommand } from './linked-maps.ts';
 import { check, makeMap, saveAndVerify } from './make-map.ts';
 import { serveStdio, serving } from './mcp.ts';
 import { projectFiles, projectOf } from './project-files.ts';
+import { VERSION, programLine } from './program.ts';
 import { ProjectMap } from './project-map.ts';
 import { syncOnce } from './sync.ts';
 
@@ -140,6 +141,7 @@ Options
   --under <id>  sync: where a new mirror goes (default: the central topic)
   --every <m>   sync: keep running, syncing every m minutes
   --quiet       only report failures
+  --version
   --help
 
 Exit code is non-zero when anything fails, so this is usable in a script.`;
@@ -335,7 +337,7 @@ function agentsLine(root: string): CommandLine {
   return (action) =>
     action === '--known-maps' || action === '--forget-maps'
       ? knownMapsLine(action)
-      : `node "${process.argv[1]}" agents "${root}" ${action}`;
+      : `${programLine()} agents "${root}" ${action}`;
 }
 
 /**
@@ -416,11 +418,11 @@ async function commandMcp(
 
 /** `mapora agents --known-maps`, as a line - for the person to put their folder in. */
 const knownMapsLine: CommandLine = (action) =>
-  `node "${process.argv[1]}" agents ${action === '--known-maps' ? `${action} "<the folder your maps are in>"` : action}`;
+  `${programLine()} agents ${action === '--known-maps' ? `${action} "<the folder your maps are in>"` : action}`;
 
 /** `mapora agents --new-maps`, as a line the person can copy and run. */
 const newMapsLine: CommandLine = (action) =>
-  `node "${process.argv[1]}" agents --new-maps ${action}`;
+  `${programLine()} agents --new-maps ${action}`;
 
 /**
  * Say what agents may do to a map - or to the maps they make; allow direct
@@ -501,7 +503,7 @@ async function commandAgents(
     const count = readKnownMaps(deps.grantsFile).length;
     deps.say(
       `  agents on any map know of ${count === 0 ? 'no other map' : `${count} map${count === 1 ? '' : 's'}, by name, and may link topics to ${count === 1 ? 'it' : 'them'}`}\n` +
-        `  to see or change that:  node "${process.argv[1]}" agents --known-maps`,
+        `  to see or change that:  ${programLine()} agents --known-maps`,
     );
   }
 }
@@ -594,11 +596,16 @@ async function main(): Promise<void> {
       every: { type: 'string' },
       'writes-per-minute': { type: 'string' },
       quiet: { type: 'boolean', default: false },
+      version: { type: 'boolean', default: false },
       help: { type: 'boolean', default: false },
     },
   });
 
   const [command, target] = positionals;
+  if (values.version === true) {
+    process.stdout.write(`${VERSION ?? 'run from the source'}\n`);
+    return;
+  }
   if (values.help === true || command === undefined) {
     process.stdout.write(`${USAGE}\n`);
     process.exit(command === undefined && values.help !== true ? 1 : 0);

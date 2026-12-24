@@ -8,7 +8,7 @@
     "node": ">=24.0.0 <25"
   },
   "scripts": {
-    "typecheck": "tsc -p packages/schema && tsc -p packages/core && tsc -p packages/layout && tsc -p packages/convert && tsc -p packages/crdt && tsc -p packages/persist && tsc -p packages/agent && tsc -p packages/render && tsc -p packages/ui && tsc -p apps/dev && tsc -p apps/desktop && tsc -p apps/desktop/tsconfig.node.json && tsc -p apps/web && tsc -p apps/web/tsconfig.node.json && tsc -p apps/cli",
+    "typecheck": "tsc -p packages/schema && tsc -p packages/core && tsc -p packages/layout && tsc -p packages/convert && tsc -p packages/crdt && tsc -p packages/persist && tsc -p packages/agent && tsc -p packages/render && tsc -p packages/ui && tsc -p apps/dev && tsc -p apps/desktop && tsc -p apps/desktop/tsconfig.node.json && tsc -p apps/web && tsc -p apps/web/tsconfig.node.json && tsc -p apps/cli && tsc -p apps/cli/tsconfig.node.json",
     "test": "vitest run",
     "test:watch": "vitest",
     "gate:boundaries": "depcruise packages apps --config .dependency-cruiser.cjs",
@@ -24,7 +24,8 @@
     "web:dev": "pnpm --filter @mapora/web dev",
     "app": "pnpm --filter @mapora/desktop app",
     "app:build": "pnpm --filter @mapora/desktop app:build",
-    "cli": "node apps/cli/src/main.ts"
+    "cli": "node apps/cli/src/main.ts",
+    "cli:package": "pnpm --filter @mapora/cli build && node scripts/try-package.mjs apps/cli/dist"
   },
   "devDependencies": {
     "@types/node": "26.6.5",

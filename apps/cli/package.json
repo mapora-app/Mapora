@@ -1,9 +1,12 @@
 {
   "name": "@mapora/cli",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "private": true,
   "type": "module",
   "license": "Apache-2.0",
+  "scripts": {
+    "build": "vite build"
+  },
   "bin": {
     "mapora": "./src/main.ts"
   },
@@ -13,11 +16,13 @@
     "@mapora/core": "workspace:*",
     "@mapora/crdt": "workspace:*",
     "@mapora/persist": "workspace:*",
-    "@mapora/schema": "workspace:*"
+    "@mapora/schema": "workspace:*",
+    "loro-crdt": "1.16.4"
   },
   "devDependencies": {
     "@types/node": "26.6.5",
     "fflate": "0.8.3",
+    "vite": "8.3.4",
     "vitest": "5.0.5"
   }
 }

@@ -1,0 +1,90 @@
+name: npm package
+
+# Builds the command line's npm package, tries it on three systems, and - only
+# when asked - publishes that same file (ADR-0042). By hand from the Actions tab.
+#
+# npm trusts this file by name for the `mapora` package, so there is no token to
+# keep. The actions are pinned to exact commits: what comes out of here runs on
+# other people's computers.
+
+on:
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: Publish to npm, not only build and try
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: npm
+  cancel-in-progress: false
+
+jobs:
+  build:
+    if: github.ref == 'refs/heads/main'
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version-file: .node-version
+      - run: pnpm install --frozen-lockfile
+      - name: Types
+        run: pnpm typecheck
+      - name: Tests
+        run: pnpm test
+      - name: Build the package
+        run: pnpm --filter @mapora/cli build
+      - name: Pack it
+        run: npm pack ./apps/cli/dist
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: package
+          path: mapora-*.tgz
+          if-no-files-found: error
+
+  try:
+    needs: build
+    strategy:
+      matrix:
+        os: [windows-latest, macos-latest, ubuntu-latest]
+        node: ['22', '24']
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: ${{ matrix.node }}
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: package
+          path: package
+      - name: Install it and use it
+        shell: bash
+        run: node scripts/try-package.mjs package/mapora-*.tgz
+
+  # The only job that may publish, and it runs none of our code or anyone's
+  # packages.
+  publish:
+    if: inputs.publish
+    needs: [build, try]
+    runs-on: ubuntu-latest
+    permissions:
+      id-token: write
+    environment: npm
+    steps:
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: '24'
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: package
+      - run: npm publish ./mapora-*.tgz --access public

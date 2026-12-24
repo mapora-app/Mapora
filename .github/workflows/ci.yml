@@ -33,6 +33,8 @@ jobs:
         run: pnpm typecheck
       - name: Gates 2, 3, 6, 7 - tests, properties, convergence, unicode
         run: pnpm test
+      - name: The npm package, built, installed and used
+        run: pnpm cli:package
       - name: Gate 9 - performance, run alone
         run: pnpm gate:perf
       - name: Formatting

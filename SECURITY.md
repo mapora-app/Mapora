@@ -21,6 +21,7 @@ Mapora lets agents work on maps that people edit, so these matter most:
 - a map, `.mmap` file or synced issue that runs code, reaches files outside its
   own folder, or sends anything anywhere when opened
 - the web app loading or sending anything beyond its own files
+- the npm package running or installing anything beyond itself
 - a change that is not attributed to who made it, or text hidden from the person
 - losing or corrupting a saved map
 

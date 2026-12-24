@@ -484,6 +484,8 @@ widens a path that already works rather than adding a layer that has never run.
       dependency - node:util parseArgs is built in. Runs straight from
       TypeScript because the codebase is erasable-syntax-only, enforced by the
       compiler rather than by habit.
+      For people without the source it is built into one file, for npm as
+      `mapora` (ADR-0042).
 
 ### Exit criteria
 

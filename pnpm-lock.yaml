@@ -47,6 +47,9 @@ importers:
       '@mapora/schema':
         specifier: workspace:*
         version: link:../../packages/schema
+      loro-crdt:
+        specifier: 1.16.4
+        version: 1.16.4
     devDependencies:
       '@types/node':
         specifier: 26.6.5
@@ -54,6 +57,9 @@ importers:
       fflate:
         specifier: 0.8.3
         version: 0.8.3
+      vite:
+        specifier: 8.3.4
+        version: 8.3.4(@types/node@26.6.5)
       vitest:
         specifier: 5.0.5
         version: 5.0.5(@types/node@26.6.5)(vite@8.3.4(@types/node@26.6.5))
@@ -280,24 +286,6 @@ importers:
 
   packages/ui:
     dependencies:
-      '@mapora/convert':
-        specifier: workspace:*
-        version: link:../convert
-      '@mapora/core':
-        specifier: workspace:*
-        version: link:../core
-      '@mapora/crdt':
-        specifier: workspace:*
-        version: link:../crdt
-      '@mapora/layout':
-        specifier: workspace:*
-        version: link:../layout
-      '@mapora/persist':
-        specifier: workspace:*
-        version: link:../persist
-      '@mapora/render':
-        specifier: workspace:*
-        version: link:../render
       '@codemirror/commands':
         specifier: 6.11.1
         version: 6.11.1
@@ -319,6 +307,24 @@ importers:
       '@lezer/markdown':
         specifier: 1.8.1
         version: 1.8.1
+      '@mapora/convert':
+        specifier: workspace:*
+        version: link:../convert
+      '@mapora/core':
+        specifier: workspace:*
+        version: link:../core
+      '@mapora/crdt':
+        specifier: workspace:*
+        version: link:../crdt
+      '@mapora/layout':
+        specifier: workspace:*
+        version: link:../layout
+      '@mapora/persist':
+        specifier: workspace:*
+        version: link:../persist
+      '@mapora/render':
+        specifier: workspace:*
+        version: link:../render
       marked:
         specifier: 18.1.1
         version: 18.1.1
