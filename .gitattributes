@@ -1,0 +1,5 @@
+* text=auto eol=lf
+*.mmap binary
+*.xmind binary
+*.png binary
+*.loro binary

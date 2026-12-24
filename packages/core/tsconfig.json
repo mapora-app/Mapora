@@ -1,0 +1,12 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "lib": ["ES2023"],
+    "types": [],
+    "allowImportingTsExtensions": true,
+    "paths": {
+      "@mapora/schema": ["../schema/src/index.ts"]
+    }
+  },
+  "include": ["src/**/*.ts"]
+}

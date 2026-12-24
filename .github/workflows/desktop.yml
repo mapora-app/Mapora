@@ -1,0 +1,56 @@
+name: Desktop app
+
+# The Windows installer, built where Smart App Control is not in the way
+# (R13 in docs/10-risk-register.md): the development machine refuses to run
+# the unsigned build scripts Rust compiles. By hand from the Actions tab, or
+# for a version tag - not on every push: a Rust build on Windows is minutes.
+#
+# Two packages of the same app. The installer is unsigned, so Smart App
+# Control blocks it - the author's machine included. The MSIX package is for
+# the Microsoft Store, which signs what it publishes, and so is the one that
+# runs there (ADR-0030). It is numbered from this workflow's run number,
+# because the Store wants every submission numbered higher than the last and
+# refuses a version that starts with 0.
+
+on:
+  workflow_dispatch:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: read
+
+jobs:
+  installer:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .node-version
+          cache: pnpm
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: apps/desktop/src-tauri -> target
+      - run: pnpm install --frozen-lockfile
+      - name: Build the app and its installer
+        run: pnpm --filter @mapora/desktop app:build
+      # The shell's own tests - the list of maps agents may change directly
+      # among them (ADR-0033). After the build: the app needs its pages built.
+      - name: Test the desktop shell
+        run: cargo test --release --manifest-path apps/desktop/src-tauri/Cargo.toml
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Mapora-installer
+          path: apps/desktop/src-tauri/target/release/bundle/nsis/*.exe
+          if-no-files-found: error
+      - name: Package it for the Microsoft Store
+        shell: pwsh
+        run: apps/desktop/msix/pack.ps1 -Version 1.0.${{ github.run_number }}.0
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Mapora-msix
+          path: apps/desktop/src-tauri/target/release/bundle/msix/*.msix
+          if-no-files-found: error

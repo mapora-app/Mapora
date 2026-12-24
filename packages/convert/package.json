@@ -1,0 +1,20 @@
+{
+  "name": "@mapora/convert",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "license": "Apache-2.0",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "dependencies": {
+    "@mapora/core": "workspace:*",
+    "@mapora/schema": "workspace:*",
+    "@rgrove/parse-xml": "5.0.0",
+    "fflate": "0.8.3"
+  },
+  "devDependencies": {
+    "@types/node": "26.6.5",
+    "vitest": "5.0.5"
+  }
+}

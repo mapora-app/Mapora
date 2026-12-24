@@ -1,0 +1,17 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "lib": ["ES2023"],
+    "types": ["node"],
+    "allowImportingTsExtensions": true,
+    "paths": {
+      "@mapora/core": ["../core/src/index.ts"],
+      "@mapora/crdt": ["../crdt/src/index.ts"],
+      "@mapora/persist": ["../persist/src/index.ts"],
+      "@mapora/persist/node": ["../persist/src/node-store.ts"],
+      "@mapora/schema": ["../schema/src/index.ts"],
+      "@mapora/schema/validate": ["../schema/src/validate.ts"]
+    }
+  },
+  "include": ["src/**/*.ts"]
+}

@@ -1,0 +1,18 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "lib": ["ES2023", "DOM", "DOM.Iterable"],
+    "allowImportingTsExtensions": true,
+    "paths": {
+      "@mapora/convert": ["../convert/src/index.ts"],
+      "@mapora/core": ["../core/src/index.ts"],
+      "@mapora/crdt": ["../crdt/src/index.ts"],
+      "@mapora/layout": ["../layout/src/index.ts"],
+      "@mapora/render": ["../render/src/index.ts"],
+      "@mapora/persist": ["../persist/src/index.ts"],
+      "@mapora/schema": ["../schema/src/index.ts"],
+      "@mapora/schema/validate": ["../schema/src/validate.ts"]
+    }
+  },
+  "include": ["src/**/*.ts"]
+}

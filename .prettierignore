@@ -1,0 +1,8 @@
+# Written by tools, not by hand.
+pnpm-lock.yaml
+**/target/
+**/dist/
+**/gen/
+
+# Other checkouts of this repository.
+.claude/worktrees/

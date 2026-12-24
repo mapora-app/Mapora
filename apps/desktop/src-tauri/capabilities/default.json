@@ -1,0 +1,7 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "default",
+  "description": "What the map window is allowed to reach. Deliberately short: the shell's own file commands carry their own scope checks, so nothing here needs to grant filesystem access.",
+  "windows": ["main"],
+  "permissions": ["core:default", "dialog:default"]
+}

@@ -1,0 +1,19 @@
+{
+  "name": "@mapora/render",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "license": "AGPL-3.0-only",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "dependencies": {
+    "@mapora/core": "workspace:*",
+    "@mapora/layout": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/node": "26.6.5",
+    "fast-check": "4.10.2",
+    "vitest": "5.0.5"
+  }
+}

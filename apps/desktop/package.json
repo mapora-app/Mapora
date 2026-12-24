@@ -1,0 +1,27 @@
+{
+  "name": "@mapora/desktop",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "license": "AGPL-3.0-only",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "tauri": "tauri",
+    "app": "tauri dev",
+    "app:build": "tauri build"
+  },
+  "dependencies": {
+    "@mapora/convert": "workspace:*",
+    "@mapora/core": "workspace:*",
+    "@mapora/crdt": "workspace:*",
+    "@mapora/persist": "workspace:*",
+    "@mapora/ui": "workspace:*",
+    "@tauri-apps/api": "2.12.4",
+    "loro-crdt": "1.16.4"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "2.12.3",
+    "vite": "8.3.4"
+  }
+}

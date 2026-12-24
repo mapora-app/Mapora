@@ -1,0 +1,25 @@
+{
+  "name": "@mapora/web",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "license": "AGPL-3.0-only",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "serve": "vite preview",
+    "start": "vite build && vite preview",
+    "icons": "node scripts/make-icons.mjs"
+  },
+  "dependencies": {
+    "@mapora/core": "workspace:*",
+    "@mapora/crdt": "workspace:*",
+    "@mapora/persist": "workspace:*",
+    "@mapora/ui": "workspace:*",
+    "loro-crdt": "1.16.4"
+  },
+  "devDependencies": {
+    "@types/node": "26.6.5",
+    "vite": "8.3.4"
+  }
+}

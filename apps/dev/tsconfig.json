@@ -1,0 +1,15 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "lib": ["ES2023", "DOM", "DOM.Iterable"],
+    "allowImportingTsExtensions": true,
+    "paths": {
+      "@mapora/core": ["../../packages/core/src/index.ts"],
+      "@mapora/crdt": ["../../packages/crdt/src/index.ts"],
+      "@mapora/layout": ["../../packages/layout/src/index.ts"],
+      "@mapora/render": ["../../packages/render/src/index.ts"],
+      "@mapora/ui": ["../../packages/ui/src/index.ts"]
+    }
+  },
+  "include": ["src/**/*.ts", "vite.config.ts"]
+}

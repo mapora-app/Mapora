@@ -1,0 +1,685 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://mapora.com/schemas/format-v0.json",
+  "title": "Mapora document, format v0",
+  "description": "Canonical shape of document.json. Authoritative for READING: a third-party tool needs only this schema, no CRDT implementation. See docs/03-file-format.md.",
+  "type": "object",
+  "required": ["formatVersion", "id", "root", "topics"],
+  "additionalProperties": false,
+  "properties": {
+    "formatVersion": { "$ref": "#/$defs/semver" },
+    "id": { "$ref": "#/$defs/documentId" },
+    "root": { "$ref": "#/$defs/topicId" },
+    "topics": {
+      "description": "Flat array, sorted ascending by id. The tree is derived from parent + order, which is what makes a changed topic a changed line in a diff.",
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/topic" }
+    },
+    "relations": { "type": "array", "items": { "$ref": "#/$defs/relation" } },
+    "tags": {
+      "type": "object",
+      "propertyNames": { "$ref": "#/$defs/tagId" },
+      "additionalProperties": { "$ref": "#/$defs/tag" }
+    },
+    "legend": { "$ref": "#/$defs/legend" },
+    "fields": {
+      "description": "Since 0.2.0. Counters, habits and (since 0.8.0) time topics can carry, defined once per map.",
+      "type": "object",
+      "propertyNames": { "$ref": "#/$defs/fieldId" },
+      "additionalProperties": { "$ref": "#/$defs/fieldDefinition" }
+    },
+    "proposals": {
+      "description": "Since 0.6.0. Changes agents asked for, waiting for a person to accept or reject them, by proposal id. See ADR-0026.",
+      "type": "object",
+      "propertyNames": { "$ref": "#/$defs/proposalId" },
+      "additionalProperties": { "$ref": "#/$defs/proposal" }
+    },
+    "written": {
+      "description": "Since 0.10.0. What agents changed directly, by id, with what was there before, until a person has reviewed it. See ADR-0036.",
+      "type": "object",
+      "propertyNames": { "$ref": "#/$defs/proposalId" },
+      "additionalProperties": { "$ref": "#/$defs/written" }
+    },
+    "views": {
+      "description": "Since 0.7.0. Filters saved by name - which topics to show. See ADR-0028.",
+      "type": "object",
+      "propertyNames": { "$ref": "#/$defs/viewId" },
+      "additionalProperties": { "$ref": "#/$defs/savedView" }
+    },
+    "rules": {
+      "description": "Reserved in v0: validated, not executed until M2/M3. See ADR-0009.",
+      "type": "array",
+      "items": { "type": "object" }
+    },
+    "bindingRefs": {
+      "description": "Reserved in v0. Agent binding REFERENCES only - never credentials, never a token. See ADR-0010.",
+      "type": "array",
+      "items": { "$ref": "#/$defs/bindingRef" }
+    },
+    "ext": { "$ref": "#/$defs/ext" }
+  },
+  "$defs": {
+    "semver": {
+      "type": "string",
+      "pattern": "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)$"
+    },
+    "base32Body": {
+      "description": "Crockford base32, lowercase, excluding i l o u. 26 chars carries the 128 bits of identity.",
+      "type": "string",
+      "pattern": "^[0-9abcdefghjkmnpqrstvwxyz]{26}$"
+    },
+    "topicId": { "type": "string", "pattern": "^t_[0-9abcdefghjkmnpqrstvwxyz]{26}$" },
+    "documentId": {
+      "type": "string",
+      "pattern": "^doc_[0-9abcdefghjkmnpqrstvwxyz]{26}$"
+    },
+    "relationId": { "type": "string", "pattern": "^r_[0-9abcdefghjkmnpqrstvwxyz]{26}$" },
+    "tagId": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]{0,63}$" },
+    "markerId": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]{0,63}$" },
+    "fieldId": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]{0,63}$" },
+
+    "fractionalIndex": {
+      "description": "Sibling order key. Lexicographic comparison gives sibling order; two replicas inserting between the same pair produce different keys and both survive.",
+      "type": "string",
+      "pattern": "^[0-9a-z]{1,128}$"
+    },
+
+    "plainDate": {
+      "description": "A calendar day with no timezone. A due date of the 28th is the 28th everywhere.",
+      "type": "string",
+      "pattern": "^-?[0-9]{4,}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$"
+    },
+    "duration": {
+      "description": "ISO 8601 duration, days and below only.",
+      "type": "string",
+      "pattern": "^P(?!$)([0-9]+D)?(T(?!$)([0-9]+H)?([0-9]+M)?([0-9]+S)?)?$"
+    },
+    "instant": { "type": "string", "format": "date-time" },
+
+    "ext": {
+      "description": "Unknown keys written by a newer version or a third-party tool. Preserved verbatim on every round trip; dropping them is how an open format quietly stops being interoperable.",
+      "type": "object"
+    },
+
+    "actorRef": {
+      "description": "A reference, resolved against the workspace - never free text. A topic containing the literal '@ana' assigns nothing to anyone.",
+      "type": "string",
+      "pattern": "^(user|agent|rule|local):[A-Za-z0-9._@-]{1,128}$"
+    },
+
+    "provenance": {
+      "type": "object",
+      "required": ["createdBy", "createdAt", "changedBy", "changedAt"],
+      "additionalProperties": false,
+      "properties": {
+        "createdBy": { "$ref": "#/$defs/actorRef" },
+        "createdAt": { "$ref": "#/$defs/instant" },
+        "changedBy": { "$ref": "#/$defs/actorRef" },
+        "changedAt": { "$ref": "#/$defs/instant" },
+        "session": { "type": "string", "maxLength": 128 }
+      }
+    },
+
+    "richText": {
+      "description": "Runs, not a string. A single unstyled run is the common case.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["t"],
+        "additionalProperties": false,
+        "properties": {
+          "t": { "type": "string" },
+          "b": { "const": true },
+          "i": { "const": true },
+          "s": { "const": true },
+          "code": { "const": true },
+          "href": { "type": "string" }
+        }
+      }
+    },
+
+    "topicType": {
+      "description": "Semantics as data. A red flag is invisible to an agent; type=risk is not.",
+      "enum": ["topic", "task", "decision", "question", "risk", "idea", "reference"]
+    },
+
+    "sha256": {
+      "description": "A file's name in the map's assets/ folder: the SHA-256 of its bytes, lowercase hex. Since 0.5.0. See ADR-0020.",
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+
+    "topicImage": {
+      "description": "A picture on a topic (since 0.5.0): a file in the map's assets/ folder. PNG, JPEG, GIF or WebP, decided from its bytes - never SVG, which can run script. width and height are the size it is shown at, in world units. See ADR-0020.",
+      "type": "object",
+      "required": ["sha256", "type", "width", "height"],
+      "additionalProperties": false,
+      "properties": {
+        "sha256": { "$ref": "#/$defs/sha256" },
+        "type": { "enum": ["image/png", "image/jpeg", "image/gif", "image/webp"] },
+        "width": { "type": "number", "minimum": 1, "maximum": 4096 },
+        "height": { "type": "number", "minimum": 1, "maximum": 4096 }
+      }
+    },
+
+    "attachment": {
+      "description": "A file attached to a topic (since 0.5.0), kept in the map's assets/ folder. name is a plain file name - shown, and offered as a copy's name, never a path. type is shown, never used to decide how to open it. See ADR-0020.",
+      "type": "object",
+      "required": ["name", "sha256", "type", "size"],
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 255,
+          "pattern": "^(?!\\.{1,2}$)[^/\\\\\\x00-\\x1f\\x7f]+$"
+        },
+        "sha256": { "$ref": "#/$defs/sha256" },
+        "type": {
+          "type": "string",
+          "maxLength": 255,
+          "pattern": "^[A-Za-z0-9!#$&^_.+-]+/[A-Za-z0-9!#$&^_.+-]+$"
+        },
+        "size": { "type": "integer", "minimum": 0 }
+      }
+    },
+
+    "topicLink": {
+      "description": "Where a topic leads (since 0.4.0): another map, as a path relative to the folder this map is in - forward slashes, no drive or root, ending in .mapora or .mmap - or an http, https or mailto address. Nothing that could name anything else on the machine, or run anything. See ADR-0019.",
+      "type": "object",
+      "required": ["href"],
+      "additionalProperties": false,
+      "properties": {
+        "href": {
+          "type": "string",
+          "maxLength": 2048,
+          "pattern": "^(?:[hH][tT][tT][pP][sS]?://\\S+|[mM][aA][iI][lL][tT][oO]:\\S+|(?:[^/\\\\:*?\"<>|\\x00-\\x1f]+/)*[^/\\\\:*?\"<>|\\x00-\\x1f]+\\.(?:[mM][aA][pP][oO][rR][aA]|[mM][mM][aA][pP]))$"
+        }
+      }
+    },
+
+    "topicSource": {
+      "description": "A file of the project a topic was written from (since 0.9.0), and what it held when the topic was last checked against it. `path` is from the project's folder, forward slashes, no drive, root or `..`. `sha256` is of the contents with CRLF read as LF. Whether it changed since is derived, never stored. See ADR-0035.",
+      "type": "object",
+      "required": ["path", "sha256", "checkedAt"],
+      "additionalProperties": false,
+      "properties": {
+        "path": {
+          "type": "string",
+          "maxLength": 1024,
+          "pattern": "^(?!(?:[^/]+/)*\\.{1,2}(?:/|$))[^/\\\\:*?\"<>|\\x00-\\x1f\\x7f]+(?:/[^/\\\\:*?\"<>|\\x00-\\x1f\\x7f]+)*$"
+        },
+        "sha256": { "$ref": "#/$defs/sha256" },
+        "checkedAt": { "$ref": "#/$defs/instant" }
+      }
+    },
+
+    "transclusion": {
+      "description": "Reserved in v0: validated, not executed. This topic REFERENCES another topic's subtree rather than owning content - the tree stays a tree, so one parent each, and the CRDT is untouched. Nothing is copied: edits to the target are seen wherever it appears. See ADR-0015.",
+      "type": "object",
+      "required": ["target"],
+      "additionalProperties": false,
+      "properties": {
+        "target": { "$ref": "#/$defs/topicId" },
+        "depth": {
+          "description": "How far to expand when expansion is asked for. Absent means the whole subtree.",
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+
+    "rollupPolicy": {
+      "description": "Participation in derived aggregation. 'exclude' is the capability MindManager users have an open feature request for.",
+      "enum": ["inherit", "aggregate", "exclude", "leaf"]
+    },
+
+    "taskFields": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "start": { "$ref": "#/$defs/plainDate" },
+        "due": { "$ref": "#/$defs/plainDate" },
+        "duration": { "$ref": "#/$defs/duration" },
+        "estimate": { "$ref": "#/$defs/duration" },
+        "progress": { "type": "integer", "minimum": 0, "maximum": 100 },
+        "owner": { "$ref": "#/$defs/actorRef" },
+        "priority": { "type": "integer", "minimum": 1, "maximum": 5 },
+        "blockedBy": { "type": "array", "items": { "$ref": "#/$defs/topicId" } }
+      }
+    },
+
+    "topic": {
+      "type": "object",
+      "required": ["id", "parent", "order", "text", "type"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "$ref": "#/$defs/topicId" },
+        "parent": {
+          "description": "null only for the root topic.",
+          "oneOf": [{ "$ref": "#/$defs/topicId" }, { "type": "null" }]
+        },
+        "order": { "$ref": "#/$defs/fractionalIndex" },
+        "text": { "$ref": "#/$defs/richText" },
+        "type": { "$ref": "#/$defs/topicType" },
+        "task": { "$ref": "#/$defs/taskFields" },
+        "tags": { "type": "array", "items": { "$ref": "#/$defs/tagId" } },
+        "markers": { "type": "array", "items": { "$ref": "#/$defs/markerId" } },
+        "fields": {
+          "description": "Since 0.2.0. This topic's values for the map's fields.",
+          "type": "object",
+          "propertyNames": { "$ref": "#/$defs/fieldId" },
+          "additionalProperties": { "$ref": "#/$defs/fieldValue" }
+        },
+        "note": { "$ref": "#/$defs/richText" },
+        "collapsed": { "type": "boolean" },
+        "rollup": { "$ref": "#/$defs/rollupPolicy" },
+        "link": { "$ref": "#/$defs/topicLink" },
+        "image": { "$ref": "#/$defs/topicImage" },
+        "attachments": { "type": "array", "items": { "$ref": "#/$defs/attachment" } },
+        "sources": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 50,
+          "items": { "$ref": "#/$defs/topicSource" }
+        },
+        "transclude": { "$ref": "#/$defs/transclusion" },
+        "style": {
+          "type": "object",
+          "description": "Presentation only; carries no meaning."
+        },
+        "provenance": { "$ref": "#/$defs/provenance" },
+        "ext": { "$ref": "#/$defs/ext" }
+      }
+    },
+
+    "relation": {
+      "type": "object",
+      "required": ["id", "from", "to", "label"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "$ref": "#/$defs/relationId" },
+        "from": { "$ref": "#/$defs/topicId" },
+        "to": { "$ref": "#/$defs/topicId" },
+        "label": {
+          "description": "Always labelled. An unlabelled arrow carries meaning a human can see and an agent cannot; 'relates-to' is an explicit choice, not an absence.",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "style": { "type": "object" },
+        "provenance": { "$ref": "#/$defs/provenance" },
+        "ext": { "$ref": "#/$defs/ext" }
+      }
+    },
+
+    "fieldDefinition": {
+      "description": "A counter - a whole number - or a habit: the days it was done, the streak derived from them and never stored. A habit's goal is `times` a `per` (since 0.3.0); with neither, once a day. `perWeek` is 0.2.0's spelling of `times` a week: read, never written, never beside them. Or (since 0.8.0) time: minutes logged by day, with a goal of `minutes` a `per` - none without `minutes`, counted by the week without `per`.",
+      "type": "object",
+      "required": ["label", "kind"],
+      "additionalProperties": false,
+      "properties": {
+        "label": { "type": "string", "minLength": 1 },
+        "kind": { "enum": ["counter", "habit", "time"] },
+        "times": { "type": "integer", "minimum": 1, "maximum": 999 },
+        "minutes": { "type": "integer", "minimum": 1, "maximum": 527040 },
+        "per": { "enum": ["day", "week", "month", "year"] },
+        "perWeek": { "type": "integer", "minimum": 1, "maximum": 6 },
+        "ext": { "$ref": "#/$defs/ext" }
+      },
+      "allOf": [
+        {
+          "if": { "properties": { "kind": { "const": "counter" } } },
+          "then": {
+            "properties": {
+              "times": false,
+              "minutes": false,
+              "per": false,
+              "perWeek": false
+            }
+          }
+        },
+        {
+          "if": { "properties": { "kind": { "const": "habit" } } },
+          "then": { "properties": { "minutes": false } }
+        },
+        {
+          "if": { "properties": { "kind": { "const": "time" } } },
+          "then": { "properties": { "times": false, "perWeek": false } }
+        }
+      ],
+      "dependentSchemas": {
+        "perWeek": { "properties": { "times": false, "per": false } }
+      }
+    },
+    "fieldValue": {
+      "description": "A count; the days a habit was ticked - ascending, a day repeated once per tick (since 0.3.0); or a time field's whole minutes by day, each more than 0, and when its timer was started if it is running (since 0.8.0).",
+      "oneOf": [
+        {
+          "type": "object",
+          "required": ["logged"],
+          "additionalProperties": false,
+          "properties": {
+            "logged": {
+              "type": "object",
+              "propertyNames": { "$ref": "#/$defs/plainDate" },
+              "additionalProperties": { "type": "integer", "minimum": 1 }
+            },
+            "running": { "$ref": "#/$defs/instant" }
+          }
+        },
+        {
+          "type": "object",
+          "required": ["count"],
+          "additionalProperties": false,
+          "properties": { "count": { "type": "integer" } }
+        },
+        {
+          "type": "object",
+          "required": ["done"],
+          "additionalProperties": false,
+          "properties": {
+            "done": {
+              "type": "array",
+              "items": { "$ref": "#/$defs/plainDate" }
+            }
+          }
+        }
+      ]
+    },
+
+    "tag": {
+      "type": "object",
+      "required": ["label"],
+      "additionalProperties": false,
+      "properties": {
+        "label": { "type": "string", "minLength": 1 },
+        "group": { "type": "string" },
+        "ext": { "$ref": "#/$defs/ext" }
+      }
+    },
+
+    "legend": {
+      "description": "What the markers and labels in this map mean, so get_legend() can tell an agent.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "markers": {
+          "type": "object",
+          "propertyNames": { "$ref": "#/$defs/markerId" },
+          "additionalProperties": {
+            "type": "object",
+            "required": ["label"],
+            "additionalProperties": false,
+            "properties": {
+              "label": { "type": "string", "minLength": 1 },
+              "icon": { "type": "string" },
+              "implies": { "$ref": "#/$defs/taskFields" }
+            }
+          }
+        },
+        "labels": {
+          "description": "Completion label vocabulary. Reserved in v0; derived in M2.",
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "ext": { "$ref": "#/$defs/ext" }
+      }
+    },
+
+    "proposalId": { "type": "string", "pattern": "^p_[0-9abcdefghjkmnpqrstvwxyz]{26}$" },
+
+    "viewId": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]{0,63}$" },
+
+    "savedView": {
+      "type": "object",
+      "required": ["name", "filter"],
+      "additionalProperties": false,
+      "properties": {
+        "name": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "filter": { "$ref": "#/$defs/topicFilter" },
+        "rollupShown": { "type": "boolean" }
+      }
+    },
+
+    "topicFilter": {
+      "description": "Within a kind any value matches; across kinds all must. A kind left out matches everything.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "tags": {
+          "type": "array",
+          "maxItems": 200,
+          "items": { "$ref": "#/$defs/tagId" }
+        },
+        "markers": {
+          "type": "array",
+          "maxItems": 200,
+          "items": { "$ref": "#/$defs/markerId" }
+        },
+        "types": { "type": "array", "items": { "$ref": "#/$defs/topicType" } },
+        "priorities": {
+          "type": "array",
+          "items": { "type": "integer", "minimum": 1, "maximum": 5 }
+        },
+        "progress": { "enum": ["open", "done"] },
+        "due": { "enum": ["overdue", "week"] },
+        "time": {
+          "description": "Since 0.8.0. behind: a time field short of its goal so far this period. running: a timer running.",
+          "enum": ["behind", "running"]
+        },
+        "withSubtopics": { "type": "boolean" }
+      }
+    },
+
+    "proposal": {
+      "description": "Changes an agent asked for (since 0.6.0). `by`, `at` and `session` are stamped from the agent's identity, never from what it sent. Each part is accepted or rejected alone.",
+      "type": "object",
+      "required": ["by", "at", "parts"],
+      "additionalProperties": false,
+      "properties": {
+        "by": { "$ref": "#/$defs/actorRef" },
+        "at": { "$ref": "#/$defs/instant" },
+        "session": { "type": "string", "maxLength": 128 },
+        "parts": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 1000,
+          "items": { "$ref": "#/$defs/proposalPart" }
+        }
+      }
+    },
+
+    "written": {
+      "description": "One write an agent made straight into the map (since 0.10.0). `by`, `at` and `session` are stamped from the agent's identity, and `before` is taken from the map, never from what the agent sent. A part without an outcome waits for a person to keep or undo it.",
+      "type": "object",
+      "required": ["by", "at", "parts"],
+      "additionalProperties": false,
+      "properties": {
+        "by": { "$ref": "#/$defs/actorRef" },
+        "at": { "$ref": "#/$defs/instant" },
+        "session": { "type": "string", "maxLength": 128 },
+        "parts": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 1000,
+          "items": {
+            "type": "object",
+            "required": ["change"],
+            "additionalProperties": false,
+            "properties": {
+              "change": { "$ref": "#/$defs/proposedChange" },
+              "before": { "$ref": "#/$defs/writtenBefore" },
+              "outcome": { "enum": ["kept", "undone"] },
+              "settledBy": { "$ref": "#/$defs/actorRef" },
+              "settledAt": { "$ref": "#/$defs/instant" }
+            },
+            "dependentRequired": { "outcome": ["settledBy", "settledAt"] }
+          }
+        }
+      }
+    },
+
+    "writtenBefore": {
+      "description": "What a direct change replaced: the changed members of an updated topic (null where there was none), where a moved one was, or everything a deletion took.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "text": { "$ref": "#/$defs/richText" },
+        "type": { "$ref": "#/$defs/topicType" },
+        "note": { "oneOf": [{ "type": "null" }, { "$ref": "#/$defs/richText" }] },
+        "task": { "oneOf": [{ "type": "null" }, { "$ref": "#/$defs/taskFields" }] },
+        "sources": {
+          "type": ["array", "null"],
+          "maxItems": 50,
+          "items": { "$ref": "#/$defs/topicSource" }
+        },
+        "link": { "oneOf": [{ "type": "null" }, { "$ref": "#/$defs/topicLink" }] },
+        "parent": { "$ref": "#/$defs/topicId" },
+        "index": { "type": "integer", "minimum": 0 },
+        "parentPath": { "type": "array", "items": { "$ref": "#/$defs/topicId" } },
+        "topics": { "type": "array", "items": { "$ref": "#/$defs/topic" } },
+        "relations": { "type": "array", "items": { "$ref": "#/$defs/relation" } },
+        "blockedBy": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["id", "ids"],
+            "additionalProperties": false,
+            "properties": {
+              "id": { "$ref": "#/$defs/topicId" },
+              "ids": { "type": "array", "items": { "$ref": "#/$defs/topicId" } }
+            }
+          }
+        }
+      }
+    },
+
+    "proposalPart": {
+      "type": "object",
+      "required": ["change"],
+      "additionalProperties": false,
+      "properties": {
+        "change": { "$ref": "#/$defs/proposedChange" },
+        "outcome": { "enum": ["accepted", "rejected", "withdrawn"] },
+        "settledBy": { "$ref": "#/$defs/actorRef" },
+        "settledAt": { "$ref": "#/$defs/instant" }
+      },
+      "dependentRequired": { "outcome": ["settledBy", "settledAt"] }
+    },
+
+    "proposedChange": {
+      "description": "What the agent asked for, not the edits it would make: it is turned into edits when accepted, against the map as it is then.",
+      "oneOf": [
+        {
+          "type": "object",
+          "required": ["kind", "parent", "topic"],
+          "additionalProperties": false,
+          "properties": {
+            "kind": { "const": "add" },
+            "parent": { "$ref": "#/$defs/topicId" },
+            "index": { "type": "integer", "minimum": 0 },
+            "topic": { "$ref": "#/$defs/proposedTopic" }
+          }
+        },
+        {
+          "type": "object",
+          "required": ["kind", "id"],
+          "minProperties": 3,
+          "additionalProperties": false,
+          "properties": {
+            "kind": { "const": "update" },
+            "id": { "$ref": "#/$defs/topicId" },
+            "text": { "type": "string", "maxLength": 10000 },
+            "type": { "$ref": "#/$defs/topicType" },
+            "note": { "type": ["string", "null"], "maxLength": 10000 },
+            "task": { "$ref": "#/$defs/proposedTask" },
+            "sources": {
+              "type": ["array", "null"],
+              "minItems": 1,
+              "maxItems": 50,
+              "items": { "$ref": "#/$defs/topicSource" }
+            },
+            "link": { "oneOf": [{ "type": "null" }, { "$ref": "#/$defs/topicLink" }] }
+          }
+        },
+        {
+          "type": "object",
+          "required": ["kind", "id", "parent"],
+          "additionalProperties": false,
+          "properties": {
+            "kind": { "const": "move" },
+            "id": { "$ref": "#/$defs/topicId" },
+            "parent": { "$ref": "#/$defs/topicId" },
+            "index": { "type": "integer", "minimum": 0 }
+          }
+        },
+        {
+          "type": "object",
+          "required": ["kind", "id"],
+          "additionalProperties": false,
+          "properties": {
+            "kind": { "const": "delete" },
+            "id": { "$ref": "#/$defs/topicId" }
+          }
+        },
+        {
+          "type": "object",
+          "required": ["kind", "id", "from", "to", "label"],
+          "additionalProperties": false,
+          "properties": {
+            "kind": { "const": "link" },
+            "id": { "$ref": "#/$defs/relationId" },
+            "from": { "$ref": "#/$defs/topicId" },
+            "to": { "$ref": "#/$defs/topicId" },
+            "label": { "type": "string", "minLength": 1, "maxLength": 64 }
+          }
+        }
+      ]
+    },
+
+    "proposedTopic": {
+      "type": "object",
+      "required": ["id", "text"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "$ref": "#/$defs/topicId" },
+        "text": { "type": "string", "maxLength": 10000 },
+        "type": { "$ref": "#/$defs/topicType" },
+        "note": { "type": "string", "maxLength": 10000 },
+        "task": { "$ref": "#/$defs/proposedTask" },
+        "sources": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 50,
+          "items": { "$ref": "#/$defs/topicSource" }
+        },
+        "link": { "$ref": "#/$defs/topicLink" },
+        "children": { "type": "array", "items": { "$ref": "#/$defs/proposedTopic" } }
+      }
+    },
+
+    "proposedTask": {
+      "description": "Task fields a proposal sets, or - null - clears.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "start": { "oneOf": [{ "$ref": "#/$defs/plainDate" }, { "type": "null" }] },
+        "due": { "oneOf": [{ "$ref": "#/$defs/plainDate" }, { "type": "null" }] },
+        "progress": { "type": ["integer", "null"], "minimum": 0, "maximum": 100 },
+        "priority": { "type": ["integer", "null"], "minimum": 1, "maximum": 5 }
+      }
+    },
+
+    "bindingRef": {
+      "type": "object",
+      "required": ["ref"],
+      "additionalProperties": false,
+      "properties": {
+        "ref": { "type": "string", "pattern": "^ab_[A-Za-z0-9._-]{1,64}$" },
+        "label": { "type": "string" }
+      }
+    }
+  }
+}

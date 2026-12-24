@@ -1,0 +1,58 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+  # The long runs, by hand from the Actions tab: each takes about an hour. See
+  # docs/08-quality-gates.md.
+  workflow_dispatch:
+
+# A pull request runs its author's code here, so the token may only read.
+permissions:
+  contents: read
+
+jobs:
+  gates:
+    # Windows first. See docs/adr/0011-built-for-the-author-first.md.
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .node-version
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Gate 1 - boundaries
+        run: pnpm gate:boundaries
+      - name: Gate 1 - core purity
+        run: pnpm gate:purity
+      - name: Gate 1 - licences
+        run: pnpm gate:licences
+      - name: Gate 2 - types
+        run: pnpm typecheck
+      - name: Gates 2, 3, 6, 7 - tests, properties, convergence, unicode
+        run: pnpm test
+      - name: Gate 9 - performance, run alone
+        run: pnpm gate:perf
+      - name: Formatting
+        run: pnpm fmt:check
+
+  nightly-fuzz:
+    # Gate 6, long run: 10^6 operations, about an hour at measured throughput.
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .node-version
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Convergence fuzzer, long sweep
+        env:
+          CP_LONG_FUZZ: '1'
+          CP_FUZZ_SEEDS: '10000'
+          CP_FUZZ_OPS: '100'
+        run: pnpm gate:fuzz-long

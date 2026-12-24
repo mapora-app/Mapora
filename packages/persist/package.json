@@ -1,0 +1,19 @@
+{
+  "name": "@mapora/persist",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "license": "Apache-2.0",
+  "exports": {
+    ".": "./src/index.ts",
+    "./node": "./src/node-store.ts"
+  },
+  "dependencies": {
+    "@mapora/core": "workspace:*",
+    "@mapora/schema": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/node": "26.6.5",
+    "vitest": "5.0.5"
+  }
+}

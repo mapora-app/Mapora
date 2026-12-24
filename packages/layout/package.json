@@ -1,0 +1,19 @@
+{
+  "name": "@mapora/layout",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "license": "Apache-2.0",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "dependencies": {
+    "@mapora/core": "workspace:*",
+    "@mapora/schema": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/node": "26.6.5",
+    "fast-check": "4.10.2",
+    "vitest": "5.0.5"
+  }
+}

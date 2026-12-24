@@ -1,0 +1,15 @@
+node_modules/
+dist/
+coverage/
+*.tsbuildinfo
+.turbo/
+*.log
+.DS_Store
+Thumbs.db
+
+# Script-generated; the generator is committed, the output is not
+docs/corpus/synthetic/
+
+# A place for maps you do not want in version control
+docs/corpus/private/
+apps/desktop/src-tauri/gen/

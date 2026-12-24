@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#2f6f4f" />
+    <meta name="description" content="Mind maps you own. Opens MindManager files." />
+    <title>Mapora</title>
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="icon" href="/icons/icon-192.png" />
+    <style>
+      /* The shared chrome is @mapora/ui's chrome.css; this is only the
+         recent-maps menu, which the desktop shell does not have. */
+      #recent {
+        position: relative;
+      }
+      #recent > summary {
+        list-style: none;
+        cursor: pointer;
+        padding: 3px 9px;
+        border: 1px solid var(--line);
+        border-radius: 6px;
+        background: var(--bg);
+      }
+      #recent > summary::-webkit-details-marker {
+        display: none;
+      }
+      #recent-list {
+        position: absolute;
+        top: calc(100% + 4px);
+        left: 0;
+        z-index: 20;
+        min-width: 240px;
+        max-width: 420px;
+        padding: 4px;
+        display: grid;
+        gap: 2px;
+        background: var(--panel);
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        box-shadow: 0 6px 24px rgb(0 0 0 / 0.12);
+      }
+      #recent-list button {
+        text-align: left;
+        border: none;
+        background: transparent;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      #recent-list button:hover {
+        background: var(--bg);
+      }
+      #recent-list button[data-kind='mmap']::after {
+        content: '  .mmap';
+        color: var(--muted);
+      }
+      #recent-list .maps-folder {
+        margin-top: 2px;
+        border-top: 1px solid var(--line);
+        border-radius: 0;
+        color: var(--muted);
+      }
+      #recent-list .empty {
+        padding: 4px 9px;
+        color: var(--muted);
+      }
+      button:disabled {
+        opacity: 0.5;
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="bar">
+        <button id="back" disabled>← Back</button>
+        <div id="title">New map</div>
+        <button id="new-map" title="Start a new map">New</button>
+        <button id="open-mmap" title="Open a MindManager map (Ctrl+O)">
+          Open .mmap…
+        </button>
+        <button id="open-container">Open map folder…</button>
+        <details id="recent">
+          <summary>Recent</summary>
+          <div id="recent-list"></div>
+        </details>
+        <button id="save" title="Save (Ctrl+S)">Save</button>
+        <button id="save-as" title="Save as a new map folder (Ctrl+Shift+S)">
+          Save as…
+        </button>
+        <div id="status"></div>
+      </div>
+      <div id="toolbar"></div>
+    </header>
+    <div id="notice" hidden></div>
+    <div id="wrap">
+      <aside id="today" hidden></aside>
+      <canvas id="canvas"></canvas>
+      <canvas id="gantt" hidden></canvas>
+      <aside id="suggestions" hidden></aside>
+      <aside id="notes" hidden></aside>
+      <div id="find"></div>
+      <div id="filter" hidden></div>
+      <aside id="panel" aria-label="Topic details"></aside>
+    </div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

@@ -1,0 +1,16 @@
+Mapora
+Copyright 2026 nikolakv
+
+Mapora is open source under two licences. Each package carries its own LICENSE
+file and names its licence in its package.json.
+
+Apache License 2.0 (LICENSES/Apache-2.0.txt)
+  packages/schema, core, layout, convert, persist, crdt, agent
+  apps/cli
+  everything outside a package: docs, scripts, workflows
+
+GNU Affero General Public License, version 3 only (LICENSES/AGPL-3.0-only.txt)
+  packages/render, ui
+  apps/web, desktop, dev
+
+Why it is split this way: docs/06-licensing.md

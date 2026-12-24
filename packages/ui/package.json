@@ -1,0 +1,33 @@
+{
+  "name": "@mapora/ui",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "license": "AGPL-3.0-only",
+  "exports": {
+    ".": "./src/index.ts",
+    "./chrome.css": "./src/chrome.css"
+  },
+  "dependencies": {
+    "@mapora/convert": "workspace:*",
+    "@mapora/core": "workspace:*",
+    "@mapora/crdt": "workspace:*",
+    "@mapora/layout": "workspace:*",
+    "@mapora/persist": "workspace:*",
+    "@mapora/render": "workspace:*",
+    "@codemirror/commands": "6.11.1",
+    "@codemirror/lang-markdown": "6.5.2",
+    "@codemirror/language": "6.13.1",
+    "@codemirror/state": "6.7.6",
+    "@codemirror/view": "6.43.15",
+    "@lezer/highlight": "1.2.5",
+    "@lezer/markdown": "1.8.1",
+    "marked": "18.1.1"
+  },
+  "devDependencies": {
+    "@types/node": "26.6.5",
+    "fflate": "0.8.3",
+    "vite": "8.3.4",
+    "vitest": "5.0.5"
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "name": "@mapora/cli",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "license": "Apache-2.0",
+  "bin": {
+    "mapora": "./src/main.ts"
+  },
+  "dependencies": {
+    "@mapora/agent": "workspace:*",
+    "@mapora/convert": "workspace:*",
+    "@mapora/core": "workspace:*",
+    "@mapora/crdt": "workspace:*",
+    "@mapora/persist": "workspace:*",
+    "@mapora/schema": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/node": "26.6.5",
+    "fflate": "0.8.3",
+    "vitest": "5.0.5"
+  }
+}
