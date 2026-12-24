@@ -61,24 +61,27 @@ download yet.
 
 ## Let an agent in
 
-Mapora's MCP server serves the map in the folder the agent starts in, or in that
-folder's `docs` folder. In Claude Code:
+With [Node](https://nodejs.org) 22 or later, install Mapora's command line and add
+it to Claude Code:
 
 ```bash
-claude mcp add --scope user mapora -- node /path/to/mapora/apps/cli/src/main.ts mcp --agent claude
+npm install -g mapora
+claude mcp add --scope user mapora -- mapora mcp --agent claude
 ```
 
-Make a map for a project:
+Any other MCP client works too, with the command `mapora mcp --agent <name>`. It
+serves the map in the folder the agent starts in, or in that folder's `docs`
+folder. To make one for a project:
 
 ```bash
-node /path/to/mapora/apps/cli/src/main.ts new docs/Project.mapora
+mapora new docs/Project.mapora
 ```
 
 The agent's changes now arrive as suggestions, for you to accept or reject in the
 app. To let agents change a map directly, or read the maps it links to, see:
 
 ```bash
-node /path/to/mapora/apps/cli/src/main.ts --help
+mapora --help
 ```
 
 **Map text is treated as data, never as instructions**, and permissions never

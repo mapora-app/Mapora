@@ -35,7 +35,9 @@ write to their maps. How it gets onto a computer matters as much as what it does
 ## Consequences
 
 - npm needs a package to exist before it can trust a workflow with it, so the first
-  version is published by its owner, from the file the workflow tested.
+  version was published by its owner, from the file the workflow tested. The trust
+  is set up when the next version is ready: npm drops it if nothing is published
+  that way within two days.
 - The version is in `apps/cli/package.json`, and npm refuses one it has already.
 - **Whoever can publish can change what runs on people's computers**, when they
   update: this repository's owner, the owner of the npm account, GitHub and npm.
