@@ -31,16 +31,21 @@ What is still missing is in the [roadmap](docs/09-roadmap.md).
 
 ## Try it
 
-You need [Node 24](https://nodejs.org), [pnpm 10](https://pnpm.io) and Edge or
-Chrome.
+**[Open Mapora](https://mapora-app.github.io/Mapora/)** in Edge or Chrome on a
+computer. There is nothing to install and no account. Your maps stay in folders
+you choose on your disk: the page is not allowed to send anything elsewhere. The
+browser can install it as an app, and after the first visit it works offline.
+
+### Run it yourself
+
+You need [Node 24](https://nodejs.org) and [pnpm 10](https://pnpm.io).
 
 ```bash
 pnpm install
 pnpm web
 ```
 
-Then open <http://localhost:5190>. The browser can install it as an app, which
-then works offline.
+Then open <http://localhost:5190>.
 
 There is a Windows desktop app in `apps/desktop`, but no signed build of it to
 download yet.

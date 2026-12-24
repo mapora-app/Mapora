@@ -56,4 +56,8 @@ In a browser, served from a folder with GitHub's caching: opened, edited, saved,
 reopened, every export, printing, offline with the server stopped, and an update
 on the first visit after it. Requests and pictures from another site were
 blocked. The browser used has no file pickers, so a private folder stood in for
-the person's. **Not yet:** on GitHub Pages itself.
+the person's.
+
+Then on GitHub Pages, in Chrome with an empty profile: opened, edited and saved,
+then again with no network. A request to another site was blocked. **Not yet:** a
+folder chosen by hand in Chrome's own picker.
