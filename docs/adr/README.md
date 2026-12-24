@@ -45,6 +45,7 @@ references it — never editing the old one. See
 | [0037](0037-agents-read-linked-maps-the-person-chose.md)          | Agents read the linked maps the person chose               | accepted                        | #4                   |
 | [0038](0038-agents-link-to-maps-the-person-lets-them-know-of.md)  | Agents link to the maps the person lets them know of       | accepted                        | #1, #4               |
 | [0039](0039-the-source-is-open.md)                                | The source is open                                         | accepted                        | #3                   |
+| [0040](0040-the-schema-is-named-by-where-it-is.md)                | The schema is named by where it is                         | accepted, amends 0029           | #1                   |
 
 ## Still undecided
 

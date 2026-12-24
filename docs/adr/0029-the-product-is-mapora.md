@@ -1,6 +1,7 @@
 # ADR-0029 — The product is Mapora
 
-**Status:** accepted · **Date:** 2026-11-07 · **One-way doors #1 (the format) and #4 (the agent API), on purpose**
+**Status:** accepted · **Date:** 2026-11-07 · **One-way doors #1 (the format) and #4 (the agent API), on purpose** ·
+amended by [ADR-0040](0040-the-schema-is-named-by-where-it-is.md)
 
 ## Context
 
@@ -35,7 +36,7 @@ author's choice, while there is no release and the author is the only user:
   other. A link to another map ends `.mapora` (or `.mmap`). If a single-file
   form ever comes, it is told apart by being a file.
 - The format's identifiers follow: the core type is `MaporaDocument`, the
-  schema's `$id` is under mapora.com, a mirror's mark in `ext` is
+  schema's `$id` is under mapora.com (until ADR-0040), a mirror's mark in `ext` is
   `mapora.mirror`, and a mirror's topic ids are derived with the salt
   `mapora-mirror`.
 - **The agent envelope is `<mapora:content>`**, and the toolset is 2.0.0:
