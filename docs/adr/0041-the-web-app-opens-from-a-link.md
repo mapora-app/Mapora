@@ -59,5 +59,5 @@ blocked. The browser used has no file pickers, so a private folder stood in for
 the person's.
 
 Then on GitHub Pages, in Chrome with an empty profile: opened, edited and saved,
-then again with no network. A request to another site was blocked. **Not yet:** a
-folder chosen by hand in Chrome's own picker.
+then again with no network. A request to another site was blocked. Saving
+to a folder chosen by hand, and opening it again, was then tried by a person.
